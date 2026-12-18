@@ -5,7 +5,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { createDocument } from "./actions";
+import { createDocument, deleteDocument, updateDocument } from "./actions";
 
 export const instant = false;
 
@@ -84,9 +84,69 @@ export default async function ProjectDetailPage({
         ) : (
           <ul className="space-y-3">
             {documents.map((doc) => (
-              <li key={doc.id} className="rounded-lg border p-4 space-y-1">
-                <h3 className="font-medium">{doc.title}</h3>
-                <p className="whitespace-pre-wrap text-sm text-gray-600">{doc.content}</p>
+              <li key={doc.id} className="rounded-lg border p-4 space-y-3">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-medium">{doc.title}</h3>
+                      <span className="rounded bg-gray-100 px-2 py-0.5 text-xs uppercase text-gray-600">
+                        {doc.status}
+                      </span>
+                    </div>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-gray-600">
+                      {doc.content}
+                    </p>
+                  </div>
+
+                  <form action={deleteDocument}>
+                    <input type="hidden" name="id" value={doc.id} />
+                    <input type="hidden" name="projectId" value={currentProject.id} />
+                    <button
+                      type="submit"
+                      className="rounded border border-red-200 px-3 py-1 text-sm text-red-600 hover:bg-red-50"
+                    >
+                      Delete
+                    </button>
+                  </form>
+                </div>
+
+                <details className="text-sm">
+                  <summary className="cursor-pointer text-gray-500 hover:text-black">
+                    Edit document
+                  </summary>
+                  <form action={updateDocument} className="mt-3 space-y-2 border-t pt-3">
+                    <input type="hidden" name="id" value={doc.id} />
+                    <input type="hidden" name="projectId" value={currentProject.id} />
+                    <input
+                      name="title"
+                      defaultValue={doc.title}
+                      required
+                      className="w-full rounded border p-2 text-sm"
+                    />
+                    <select
+                      name="status"
+                      defaultValue={doc.status}
+                      className="rounded border p-2 text-sm"
+                    >
+                      <option value="draft">Draft</option>
+                      <option value="review">Review</option>
+                      <option value="approved">Approved</option>
+                    </select>
+                    <textarea
+                      name="content"
+                      defaultValue={doc.content}
+                      rows={4}
+                      required
+                      className="w-full rounded border p-2 text-sm"
+                    />
+                    <button
+                      type="submit"
+                      className="rounded bg-black px-3 py-1.5 text-sm text-white"
+                    >
+                      Save Changes
+                    </button>
+                  </form>
+                </details>
               </li>
             ))}
           </ul>
