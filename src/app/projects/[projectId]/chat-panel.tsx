@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
+import { MarkdownRenderer } from "@/components/markdown-renderer";
 
 interface ChatPanelProps {
   projectId: string;
@@ -57,16 +58,22 @@ export function ChatPanel({
                   : "mr-8 bg-gray-100 text-gray-900"
               }`}
             >
-              <div className="mb-1 text-xs font-semibold opacity-70">
-                {msg.role === "user" ? "You" : "RFC Assistant"}
-              </div>
-              <div className="whitespace-pre-wrap">
-                {msg.parts
-                  .filter((part) => part.type === "text")
-                  .map((part, idx) => (
-                    <span key={idx}>{part.text}</span>
-                  ))}
-              </div>
+              {msg.role === "assistant" ? (
+                <MarkdownRenderer
+                  content={msg.parts
+                    .filter((part) => part.type === "text")
+                    .map((part) => part.text)
+                    .join("")}
+                />
+              ) : (
+                <div className="whitespace-pre-wrap">
+                  {msg.parts
+                    .filter((part) => part.type === "text")
+                    .map((part, idx) => (
+                      <span key={idx}>{part.text}</span>
+                    ))}
+                </div>
+              )}
             </div>
           ))
         )}

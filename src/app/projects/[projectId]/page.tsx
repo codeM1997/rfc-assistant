@@ -8,7 +8,8 @@ import Link from "next/link";
 import { createDocument, deleteDocument, updateDocument } from "./actions";
 import type { UIMessage } from "ai";
 import { ChatPanel } from "./chat-panel";
-
+import { CreateDocumentForm } from "./create-document-form";
+import { MarkdownRenderer } from "@/components/markdown-renderer";
 export const instant = false;
 
 export default async function ProjectDetailPage({
@@ -16,6 +17,8 @@ export default async function ProjectDetailPage({
 }: {
   params: Promise<{ projectId: string }>;
 }) {
+  // Uncomment to test error page.tsx
+  // throw new Error("Simulated DB outage");
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -90,7 +93,7 @@ export default async function ProjectDetailPage({
       </div>
 
       {/* Create Document / RFC Form */}
-      <form action={createDocument} className="space-y-3 rounded-lg border p-4">
+      {/* <form action={createDocument} className="space-y-3 rounded-lg border p-4">
         <h2 className="font-semibold">New Document / RFC</h2>
         <input type="hidden" name="projectId" value={currentProject.id} />
         <input
@@ -113,7 +116,9 @@ export default async function ProjectDetailPage({
         >
           Create Document
         </button>
-      </form>
+      </form> */}
+
+      <CreateDocumentForm projectId={currentProject.id} />
 
       {/* Document List */}
       <section className="space-y-3">
@@ -134,9 +139,9 @@ export default async function ProjectDetailPage({
                         {doc.status}
                       </span>
                     </div>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-gray-600">
-                      {doc.content}
-                    </p>
+                    <div className="mt-2 text-gray-700">
+                      <MarkdownRenderer content={doc.content} />
+                    </div>
                   </div>
 
                   <form action={deleteDocument}>
